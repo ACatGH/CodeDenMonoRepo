@@ -1621,6 +1621,8 @@ input[type="number"] {
     gameState.currentRoomIndex = roomIdx;
 
     pickNewQuestion();
+    // Refresh the HUD from the new run's state so no values from a previous run linger.
+    updateHUD();
     document.getElementById('hero-select').style.display = 'none';
   }
 
