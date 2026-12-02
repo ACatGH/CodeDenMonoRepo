@@ -1767,8 +1767,8 @@ input[type="number"] {
         updateHUD();
         pickNewQuestion();
       }, 1500);
-    } else if (result.defeated && gameState.lives <= 0) {
-      // Game over: no lives remaining
+    } else if (gameState.lives <= 0) {
+      // Game over: no lives remaining (whether or not the hero is also down)
       setTimeout(function() {
         showGameOverScreen();
       }, 1500);
