@@ -33,13 +33,15 @@ downloads and nothing can fail when the internet is unavailable.
 
 ## Controls
 
-The questions are answered by **keyboard**, not mouse (easiest for a 10-year-old's
-typing).
+The answer is **typed in** on the number pad at the right of the screen (click it or
+use the keyboard), then Enter confirms it. Nothing is picked from a list.
 
 | Key | What it does |
 | --- | --- |
-| **1 / 2 / 3 / 4** | Pick the answer for the four on-screen choices (the key is shown under each block). |
-| **Number pad + Enter** | Optional "type it" mode: type the answer and press Enter to confirm. |
+| **0 to 9** | Type the digits of your answer (up to 3 digits, e.g. type 1 then 2 for 12). |
+| **Backspace** | Delete the last digit you typed. |
+| **Delete** | Clear everything you typed. |
+| **Enter** | Submit your answer. An empty entry does nothing. |
 | **Enter / Space** | Start the game, choose a hero, and continue between screens. |
 | **P** or **Esc** | Pause and resume. |
 
