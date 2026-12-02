@@ -600,6 +600,7 @@ input[type="number"] {
 
       <!-- Actions -->
       <div class="settings-actions">
+        <button class="btn-cancel" id="settings-reset-btn" type="button">↺ Reset to Defaults</button>
         <button class="btn-cancel" id="settings-cancel-btn">Cancel</button>
         <button class="btn-save" id="settings-save-btn">💾 Save &amp; Play</button>
       </div>
@@ -2559,7 +2560,7 @@ input[type="number"] {
         // If min exceeds max, adjust max down
         if (val > parseInt(document.getElementById('range-max').value)) {
           document.getElementById('range-max').value = val;
-          updateSlidersFromSettings();
+          document.getElementById('range-max-val').textContent = '×' + val;
         }
       });
     }
@@ -2572,7 +2573,7 @@ input[type="number"] {
         // If max goes below min, adjust min up
         if (val < parseInt(document.getElementById('range-min').value)) {
           document.getElementById('range-min').value = val;
-          updateSlidersFromSettings();
+          document.getElementById('range-min-val').textContent = '×' + val;
         }
       });
     }
@@ -2630,6 +2631,17 @@ input[type="number"] {
     if (cancelBtn) {
       cancelBtn.addEventListener('click', function() {
         closeSettingsScreen();
+      });
+    }
+
+    // Reset to Defaults: restore factory settings in the settings UI.
+    // Like presets, values take effect when Save & Play is pressed.
+    var resetBtn = document.getElementById('settings-reset-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function() {
+        _settings = TTT_Settings.clampSettings(TTT_Settings.DEFAULT_SETTINGS);
+        updateSlidersFromSettings();
+        buildPracticeGrid();
       });
     }
 
