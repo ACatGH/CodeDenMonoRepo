@@ -811,6 +811,21 @@ input[type="number"] {
     }
     TTT.nextLevelXp = nextLevelXp;
 
+    // --- ADD XP AND LEVEL UP ---
+    // Adds xp, then rolls any overflow past the threshold into level-ups
+    // (carry-over). Also normalises older saves whose levelXp exceeds the cap.
+    function applyXpGain(progress, xp) {
+      progress.totalXp += xp;
+      progress.levelXp += xp;
+      while (progress.levelXp >= nextLevelXp(progress.level)) {
+        progress.levelXp -= nextLevelXp(progress.level);
+        progress.level++;
+      }
+      progress.maxLevelXp = nextLevelXp(progress.level);
+      return progress;
+    }
+    TTT.applyXpGain = applyXpGain;
+
     // --- MULTI-ROOM DUNGEON & BOSS LOGIC ---
     var ROOMS = [
       { id: 0, name: 'Grass Dungeon',   theme: 'grass',    tableMin: 1,  tableMax: 3,  color: '#5DAE4F', bgColor1: '#76B947', bgColor2: '#6AAE37', monsterName: 'Slime', monsterEmoji: '🟢', monsterDamage: 5,  monsterHpValue: 50,  isBoss: false, specialMoveChance: 0, phases: [{ hpThreshold: 30 }] },
@@ -985,6 +1000,7 @@ input[type="number"] {
     totalXp: 0,
     coins: 0,
     roomNumber: 1,
+    level: 1,              // current hero level (threshold = nextLevelXp(level))
     levelXp: 0,            // XP toward next level
     maxLevelXp: 25,
     timerValue: 0,
@@ -1462,8 +1478,7 @@ input[type="number"] {
     }
 
     // XP bar
-    var xpNeeded = TTT.nextLevelXp(Math.floor(gameState.totalXp / 100));
-    gameState.maxLevelXp = Math.max(xpNeeded, gameState.maxLevelXp);
+    gameState.maxLevelXp = TTT.nextLevelXp(gameState.level);
     var pct = Math.min(100, (gameState.levelXp / gameState.maxLevelXp) * 100);
     xpFillEl.style.width = pct + '%';
     xpTextEl.textContent = 'XP: ' + gameState.levelXp + ' / ' + gameState.maxLevelXp;
@@ -1661,8 +1676,7 @@ input[type="number"] {
     gameState.combo++;
     var xp = TTT.xpForCorrect(TTT.HEROES[gameState.selectedHero], gameState.combo);
     var coins = TTT.coinsForCorrect(TTT.HEROES[gameState.selectedHero], gameState.combo);
-    gameState.totalXp += xp;
-    gameState.levelXp += xp;
+    TTT.applyXpGain(gameState, xp);
     gameState.coins += coins;
 
     // Monster takes damage
@@ -1873,7 +1887,9 @@ input[type="number"] {
     gameState.totalXp = 0;
     gameState.coins = 0;
     gameState.roomNumber = 1;
+    gameState.level = 1;
     gameState.levelXp = 0;
+    gameState.maxLevelXp = 25;
     gameState.timerValue = 0;
     gameState.timerMax = 10;
     gameState.dungeonState = null;
@@ -2344,6 +2360,7 @@ input[type="number"] {
       totalXp: gameState.totalXp,
       coins: gameState.coins,
       roomNumber: gameState.roomNumber,
+      level: gameState.level,
       levelXp: gameState.levelXp,
       maxLevelXp: gameState.maxLevelXp,
       timerValue: gameState.timerValue,
@@ -2374,8 +2391,10 @@ input[type="number"] {
       gameState.totalXp = data.totalXp || 0;
       gameState.coins = data.coins || 0;
       gameState.roomNumber = data.roomNumber || 1;
+      gameState.level = data.level || 1;
       gameState.levelXp = data.levelXp || 0;
       gameState.maxLevelXp = data.maxLevelXp || 25;
+      TTT.applyXpGain(gameState, 0); // roll over any overflow from older saves
       gameState.timerMax = data.timerMax || 10;
       gameState.lives = data.lives || 3;
       // Restore timer value so countdown resumes from where we left off
