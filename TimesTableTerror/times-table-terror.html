@@ -1415,7 +1415,7 @@ input[type="number"] {
 
     // Hearts — use configured lives count, red hearts only (no spades)
     var hpRatio = Math.min(1, hs.health / TTT.HEROES[gameState.selectedHero].maxHealth);
-    var heartCount = gameState.lives || 3;
+    var heartCount = gameState.lives != null ? gameState.lives : 3;
     var filledHearts = Math.ceil(hpRatio * heartCount);
     heartsEl.innerHTML = '';
     for (var i = 0; i < heartCount; i++) {
