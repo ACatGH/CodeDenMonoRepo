@@ -239,3 +239,36 @@ describe('Enter submits the typed answer', () => {
     assert.equal(gs.currentQuestion, q, 'question unchanged');
   });
 });
+
+// ---- Number pad colours (CSS) -------------------------------------------------
+// Reads the page's own stylesheet and checks the pad panel is red, not green,
+// while the keys and entry display keep their existing styling.
+function cssRule(selector) {
+  const styleStart = html.indexOf('<style>');
+  const styleEnd = html.indexOf('</style>');
+  const css = html.slice(styleStart, styleEnd);
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = css.match(new RegExp('(^|[}\\s])' + escaped + '\\s*\\{([^}]*)\\}', 'm'));
+  return m ? m[2] : null;
+}
+
+describe('number pad colours', () => {
+  it('the .number-pad panel has a light red gradient background', () => {
+    const rule = cssRule('.number-pad');
+    assert.ok(rule, '.number-pad rule exists');
+    assert.match(rule, /background:\s*linear-gradient\(to bottom,\s*#FF8A8A,\s*#E85A5A\)/i);
+  });
+
+  it('the .number-pad panel has no green gradient stops or dark green border', () => {
+    const rule = cssRule('.number-pad');
+    assert.doesNotMatch(rule, /#5DAE4F|#3D7A34|#2D5A1E/i, 'no old green colours');
+    assert.match(rule, /border:\s*3px solid #B83232/i, 'darker red border');
+  });
+
+  it('pad keys, Enter key and entry display keep their green/gold styling', () => {
+    assert.match(cssRule('.pad-key'), /linear-gradient\(to bottom,\s*#7CCB62,\s*#4E9A3E\)/i);
+    assert.match(cssRule('.pad-key'), /border:\s*3px solid #2D5A1E/i);
+    assert.match(cssRule('.pad-key.pad-enter'), /linear-gradient\(to bottom,\s*#FFD700,\s*#E0A800\)/i);
+    assert.match(cssRule('.entry-display'), /background:\s*#1b2e12/i);
+  });
+});
